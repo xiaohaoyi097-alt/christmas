@@ -29,6 +29,27 @@
     </div>
   </div>
 
+  <div class="viewer-actions" id="viewer-actions" hidden>
+    <button type="button" id="show-fireworks" aria-pressed="false">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+        <path d="M12 6V2m4 5 3-3m-1 7h4M8 7 5 4m1 7H2m6 4-3 3m11-3 3 3m-7-4v8"/>
+        <circle cx="12" cy="10.5" r="1.5" fill="currentColor"/>
+      </svg>
+      <span>放烟花</span>
+    </button>
+    <button type="button" id="change-view" hidden>星云散开</button>
+  </div>
+
+  <dialog id="photo-viewer" aria-label="放大照片">
+    <button type="button" id="close-photo" aria-label="关闭照片">×</button>
+    <img id="full-photo" alt="照片挂件" draggable="false">
+    <div id="photo-navigation">
+      <button type="button" id="previous-photo" aria-label="上一张">‹</button>
+      <span id="photo-count" aria-live="polite"></span>
+      <button type="button" id="next-photo" aria-label="下一张">›</button>
+    </div>
+  </dialog>
+
   <div class="brand-mark" aria-hidden="true">XHY</div>
 
   <canvas id="blessing-finale" class="blessing-finale" role="img" hidden></canvas>

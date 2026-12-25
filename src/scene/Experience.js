@@ -961,8 +961,9 @@ export class Experience {
 
     this._onPointerUp = (e) => {
       const meta = this.pointerDownMeta;
-      if (this.dragging.size === 1 && meta && !meta.moved && performance.now() - meta.t < 320) {
-        if (e.type === 'pointerup') this.onCanvasTap();
+      if (e.type === 'pointerup' && this.dragging.size === 1 && meta && !meta.moved &&
+          performance.now() - meta.t < (e.pointerType === 'touch' ? 550 : 400)) {
+        this.onCanvasTap();
         let handled = false;
         if (
           this.photoWall.shouldRender() &&
@@ -970,7 +971,7 @@ export class Experience {
           this.introProgress >= 0.72
         ) {
           this._setPointerNDC(e.clientX, e.clientY);
-          const hitId = this.resolvePhotoAtNDC(this._ndc.x, this._ndc.y, 4);
+          const hitId = this.resolvePhotoAtNDC(this._ndc.x, this._ndc.y, e.pointerType === 'touch' ? 11 : 5);
           if (this.mode === 'FOCUS') {
             this.exitFocus();
             handled = true;
