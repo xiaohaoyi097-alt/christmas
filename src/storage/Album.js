@@ -26,10 +26,24 @@ async function fileId(bytes) {
   return hex(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)).subarray(0, 16));
 }
 
-export async function sealAlbum({ photos, themeId }) {
+export const siteRoot = 'https://xiaohaoyi097-alt.github.io/christmas/';
+
+function messageFields(message) {
+  if (!message) return {};
+  const { greeting, blessing } = message;
+  const { to, lines, sender = '', fireworkText = '' } = blessing || {};
+  if (!Array.isArray(lines) || lines.length > 250 ||
+      ![greeting, to, sender, fireworkText, ...lines].every(v => typeof v === 'string') ||
+      [greeting, to, sender, fireworkText, ...lines].join('').length > 4000) {
+    throw new Error('请检查标题和祝福文字的长度。');
+  }
+  return { message: { greeting, blessing: { to, lines, sender, fireworkText } } };
+}
+
+export async function sealAlbum({ photos, themeId, message }) {
   if (!globalThis.crypto?.subtle) throw new Error(unavailable);
   validate({ photos, themeId });
-  const raw = new TextEncoder().encode(JSON.stringify({ photos, themeId }));
+  const raw = new TextEncoder().encode(JSON.stringify({ photos, themeId, ...messageFields(message) }));
   if (raw.length + 28 > maxBytes) throw new Error('相册超过 20 MB，请减少照片数量后重试。');
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt']);
@@ -59,14 +73,15 @@ export async function unsealAlbum(bytes, hash) {
   validate(album);
   return {
     themeId: album.themeId,
+    ...messageFields(album.message),
     photos: album.photos.map((url, i) => ({ id: 'album-' + i, url })),
   };
 }
 
-export async function loadAlbum(hash) {
+export async function loadAlbum(hash, root) {
   const album = parseAlbum(hash);
   if (!album) return null;
-  const response = await fetch('./albums/' + album.id + '.bin', {
+  const response = await fetch(new URL('albums/' + album.id + '.bin', root || location.href), {
     cache: 'no-store', referrerPolicy: 'no-referrer', credentials: 'omit',
     signal: AbortSignal.timeout(45000)
   }).catch(() => { throw new Error('相册加载失败，请检查网络后重试。'); });

@@ -25,3 +25,9 @@ test('normal URL has no album, partial links and invalid content fail closed', a
     await assert.rejects(sealAlbum({...tree,photos}));
   }
 });
+
+test('messages are opt-in and preserved in encrypted links', async () => {
+  const message = { greeting: '祝你快乐', blessing: { to: '给你', lines: ['冬日快乐'], sender: '', fireworkText: '' } };
+  const { bytes, hash } = await sealAlbum({ ...tree, message });
+  assert.deepEqual((await unsealAlbum(bytes, hash)).message, message);
+});

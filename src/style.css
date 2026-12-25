@@ -1490,3 +1490,9 @@ body.gesture-active .sound-toggle {
   border-radius: 7px;
   font-size: 14px;
 }
+
+.viewer .greeting, .viewer .poetry-letter {
+  pointer-events: none;
+  cursor: default;
+  user-select: none;
+}

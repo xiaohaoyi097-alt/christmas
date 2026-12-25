@@ -1,8 +1,8 @@
-import { sealAlbum, loadAlbum, parseAlbum } from '../storage/Album.js';
+import { siteRoot, sealAlbum, loadAlbum, parseAlbum } from '../storage/Album.js';
 
 const lastAlbum = 'christmas.lastAlbum.v1';
 
-export function setupAlbumExport(experience) {
+export function setupAlbumExport(experience, getMessage) {
   const byId = id => document.getElementById(id);
   const panel = byId('album-panel');
   const create = byId('album-create');
@@ -15,7 +15,7 @@ export function setupAlbumExport(experience) {
   function show(value) {
     const { id } = parseAlbum(value);
     hash = value;
-    const address = new URL(location.href);
+    const address = new URL(siteRoot);
     address.search = '';
     address.hash = value;
     url.value = address.href;
@@ -37,6 +37,7 @@ export function setupAlbumExport(experience) {
       const { bytes, id, hash: next } = await sealAlbum({
         photos: experience.photoWall.items.map(item => item.dataUrl),
         themeId: experience.themeId,
+        message: byId('album-message').checked ? getMessage() : undefined,
       });
       if (downloadUrl) URL.revokeObjectURL(downloadUrl);
       downloadUrl = URL.createObjectURL(new Blob([bytes], {type: 'application/octet-stream'}));
@@ -73,7 +74,7 @@ export function setupAlbumExport(experience) {
     check.disabled = true;
     status.textContent = '正在检查相册能否打开…';
     try {
-      const album = await loadAlbum(current);
+      const album = await loadAlbum(current, siteRoot);
       if (hash === current) status.textContent = '发布成功，已验证 ' + album.photos.length + ' 张照片。可以分享专属链接了。';
     } catch (error) {
       if (hash === current) status.textContent = error.message;
