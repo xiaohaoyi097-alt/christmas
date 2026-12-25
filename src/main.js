@@ -1,3 +1,4 @@
+import { loadAlbum } from './storage/Album.js';
 import './style.css';
 import { Experience } from './scene/Experience.js';
 import { HandController } from './interaction/HandController.js';
@@ -15,6 +16,14 @@ function showFatalError(msg) {
 }
 
 async function start() {
+  const albumLink = location.hash.startsWith('#album=');
+  if (albumLink) {
+    document.getElementById('webgl-error-title').textContent = '正在打开专属圣诞树';
+    showFatalError('正在加载并解密照片…');
+  }
+  const sharedTree = await loadAlbum(location.hash);
+  errorOverlay.classList.add('hidden');
+  document.getElementById('webgl-error-title').textContent = '无法启动 3D 星河场景';
   const sound = new SoundEngine();
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) sound.stop();
@@ -25,7 +34,7 @@ async function start() {
     !experience.introCompleted || Boolean(controls?.openingPlaying) || experience.photoFireworks.playing
   );
 
-  const photoStore = new PhotoStore();
+  const photoStore = sharedTree ? null : new PhotoStore();
 
   const experience = new Experience(canvas, {
     onStatus: (info) => controls?.updateStatus(info),
@@ -87,6 +96,7 @@ async function start() {
     experience,
     handController,
     photoStore,
+    sharedTree,
     sound,
     onOpeningPlaybackChange: syncPlayback,
   });
@@ -105,7 +115,21 @@ async function start() {
   });
 }
 
+window.addEventListener('hashchange', event => {
+  if ([event.oldURL, event.newURL].some(href => new URL(href).hash.startsWith('#album='))) location.reload();
+});
+
 start().catch((err) => {
+  if (location.hash.startsWith('#album=')) {
+    document.getElementById('webgl-error-title').textContent = '无法打开专属圣诞树';
+    const fallback = document.getElementById('share-fallback');
+    fallback.classList.remove('hidden');
+    const link = document.createElement('a');
+    link.className = 'tool-btn';
+    link.href = './';
+    link.textContent = '打开普通版';
+    fallback.replaceChildren(link);
+  }
   console.error(err);
   showFatalError(err?.message || '初始化 WebGL 渲染环境失败，请检查浏览器硬件加速设置。');
 });

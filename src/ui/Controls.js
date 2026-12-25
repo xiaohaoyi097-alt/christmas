@@ -1,3 +1,4 @@
+import { setupAlbumExport } from './AlbumExport.js';
 import { THEMES, THEME_ORDER } from '../config/themes.js';
 import { normalizeImageFile } from '../storage/PhotoStore.js';
 import { MAX_SHARE_PHOTOS, treeShareUrl } from '../storage/TreeShare.js';
@@ -101,12 +102,12 @@ export class Controls {
     this.btnBlessingReset = document.getElementById('btn-blessing-reset');
     this.btnBlessingCancel = document.getElementById('btn-blessing-cancel');
 
-    this.blessing = sharedTree ? sharedTree.blessing : this._loadBlessing();
+    this.blessing = sharedTree ? DEFAULT_BLESSING : this._loadBlessing();
     this._preloadBlessingFonts(this.blessing);
 
     this.themeButtons = new Map();
     this.editingGreeting = false;
-    this.savedGreeting = (sharedTree ? sharedTree.greeting : localStorage.getItem(GREETING_STORAGE_KEY)) || DEFAULT_GREETING;
+    this.savedGreeting = (sharedTree ? DEFAULT_GREETING : localStorage.getItem(GREETING_STORAGE_KEY)) || DEFAULT_GREETING;
 
     this._initGreeting();
     this._initThemeDots();
@@ -135,6 +136,7 @@ export class Controls {
       }
       this.refreshPhotoUI();
     } else {
+      setupAlbumExport(this.experience);
       this.storedPhotosReady = this._loadStoredPhotos();
       new TreeShareDialog(() => ({
         greeting: this.savedGreeting,
@@ -886,6 +888,9 @@ export class Controls {
         this.refreshPhotoUI();
         return;
       }
+      document.getElementById('album-create').disabled = true;
+      this.btnPhotoUpload.disabled = true;
+      this.btnPhotoClear.disabled = true;
       const accepted = files.slice(0, remaining);
       const skipped = files.length - accepted.length;
       let added = 0;
@@ -904,7 +909,11 @@ export class Controls {
           console.warn('Upload photo skipped:', err);
         }
       }
-      if (skipped > 0) {
+      document.getElementById('album-create').disabled = false;
+      this.btnPhotoClear.disabled = false;
+      if (added !== accepted.length) {
+        this._setPhotoModalStatus('部分照片无法读取，请尝试 JPG 或 PNG 格式。');
+      } else if (skipped > 0) {
         this._setPhotoModalStatus(
           `每位用户最多添加 ${MAX_SHARE_PHOTOS} 张照片，已添加前 ${added} 张（超出 ${skipped} 张未导入）。`
         );

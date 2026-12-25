@@ -966,7 +966,7 @@ export class Experience {
         let handled = false;
         if (
           this.photoWall.shouldRender() &&
-          (this.mode === 'SCATTER' || this.mode === 'FOCUS') &&
+          !this.photoFireworks.playing &&
           this.introProgress >= 0.72
         ) {
           this._setPointerNDC(e.clientX, e.clientY);

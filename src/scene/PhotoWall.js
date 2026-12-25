@@ -299,8 +299,8 @@ export class PhotoWall {
       // 树形挂件布局：沿外层螺旋轮廓均匀攀升，避开底座与顶星
       const t = total === 1 ? 0.44 : 0.16 + (i / (total - 1)) * 0.62;
       const [r0, , y0] = helixPoint(t);
-      const r = r0 * 1.15 + 0.18;
-      const a = i * GOLDEN_ANGLE + 0.5;
+      const r = r0 * 0.86 + 0.055;
+      const a = i * GOLDEN_ANGLE - 2.15;
       item.treeBase.set(r * Math.cos(a), y0, r * Math.sin(a));
 
       // 星云态画廊环布局
@@ -452,7 +452,7 @@ export class PhotoWall {
 
     const morph = smoothstep(0.0, 1.0, scatterFactor);
     const scatterReveal = smoothstep(0.18, 0.72, scatterFactor);
-    const spinTree = elapsed * 0.065;
+    const spinTree = -elapsed * 0.032;
     const cosT = Math.cos(spinTree);
     const sinT = Math.sin(spinTree);
     const spinScatter = elapsed * 0.025;
@@ -465,7 +465,8 @@ export class PhotoWall {
     const tanHalfFov = Math.tan(fovRad * 0.5);
     let maxOpacity = 0;
     this._sortList.length = 0;
-    const galleryScale = (0.05 + 1.15 * scatterReveal) * introReveal
+    const ornamentScale = clamp(Math.sqrt(8 / this.items.length), 0.76, 1.04);
+    const galleryScale = THREE.MathUtils.lerp(ornamentScale, 1.2, scatterReveal) * introReveal
       * Math.min(1, 0.80 + camera.aspect * 0.20)
       * clamp(Math.sqrt(14 / this.items.length), 0.76, 1);
 
@@ -478,13 +479,13 @@ export class PhotoWall {
       const sy = item.scatterBase.y + Math.sin(floatPhase) * 0.20;
       item.targetPos.set(tx + (sx - tx) * morph, item.treeBase.y + (sy - item.treeBase.y) * morph, tz + (sz - tz) * morph);
     }
-    if (scatterReveal > 0.01) this._spaceCards(camera, morph, galleryScale, tanHalfFov);
+    this._spaceCards(camera, 0.74 + 0.26 * morph, galleryScale, tanHalfFov);
 
     for (const item of this.items) {
       const isFocused = mode === 'FOCUS' && item.id === focusedId;
       const isHovered = mode === 'SCATTER' && item.id === hoveredId;
       const targetScale = isFocused ? 1 : galleryScale;
-      const targetOpacity = isFocused ? 1 : (mode === 'FOCUS' ? 0.16 : 1) * scatterReveal * introReveal;
+      const targetOpacity = isFocused ? 1 : (mode === 'FOCUS' ? 0.16 : 1) * introReveal;
       const targetPos = this._targetPos.copy(item.targetPos);
 
       if (isFocused) {

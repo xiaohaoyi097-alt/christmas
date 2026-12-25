@@ -436,3 +436,17 @@ test('hand rotation moves smoothly across frames only when the hand moves and st
   experience.applyHandInput(hand, 1 / 60);
   assert.equal(experience.targetYaw, stoppedYaw);
 });
+
+test('tree ornaments can be selected before scattering, then remain visible in the gallery', () => {
+  const {wall,camera} = gallery();
+  for (const [mode,scatter] of [['TREE',0],['SCATTER',1]]) {
+    for (let i=0; i<100; i++) wall.update(1/60, i/60, camera, mode, null, scatter, 1);
+    assert.ok(wall.shouldRender());
+    for (const item of wall.items) {
+      assert.ok(item.currentOpacity > 0.9);
+      const p = item.photoMesh.getWorldPosition(new THREE.Vector3()).project(camera);
+      assert.equal(wall.pickAtScreenPoint(camera, p.x, p.y, 720), item.id);
+    }
+  }
+  wall.dispose();
+});
